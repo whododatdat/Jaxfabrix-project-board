@@ -48,22 +48,35 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .des-search{margin:0 1.4rem .75rem}
 .des-search input{width:100%;padding:7px 10px;font-size:12px;border:1px solid #e5ddd5;border-radius:6px;outline:none;color:#1a1714;background:#faf7f4}
 .des-search input:focus{border-color:#2a9d6f}
-.des-grid{display:none;padding:0 1rem 1rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:3px}
-.des-grid.open{display:grid}
-.des-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:7px;cursor:pointer}
-.des-item:hover{background:#f5f0eb}
+.des-grid{display:none;padding:0 1rem 1rem;flex-direction:column;gap:3px}
+.des-grid.open{display:flex}
+.des-item{border-radius:8px;overflow:hidden;border:1px solid transparent;transition:border-color .15s}
+.des-item:hover{border-color:#e5ddd5}
 .des-item.hidden{display:none}
+.des-row{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;cursor:pointer}
+.des-row:hover{background:#f5f0eb}
 .des-item input[type=checkbox]{flex-shrink:0;cursor:pointer;accent-color:#2a9d6f;width:14px;height:14px;margin-top:3px}
 .des-info{flex:1;min-width:0}
 .des-name{font-size:12px;font-weight:500;color:#1a1714;line-height:1.4}
 .des-name.done{text-decoration:line-through;color:#b5aba3}
-.des-cat{font-size:11px;color:#9a8f87;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.des-cat{font-size:11px;color:#9a8f87;margin-top:1px}
 .des-link{font-size:10px;color:#2a7d6f;text-decoration:none;margin-top:2px;display:inline-block}
 .des-link:hover{text-decoration:underline}
+.des-note-toggle{font-size:11px;color:#9a8f87;cursor:pointer;padding:0 10px 0;display:flex;align-items:center;gap:4px;background:none;border:none;font-family:inherit;margin-left:auto;flex-shrink:0;margin-top:2px}
+.des-note-toggle:hover{color:#2a9d6f}
+.des-note-toggle .note-dot{width:6px;height:6px;border-radius:50%;background:#2a9d6f;display:none;flex-shrink:0}
+.des-note-toggle .note-dot.has-note{display:inline-block}
+.des-note-wrap{display:none;padding:0 10px 8px 33px}
+.des-note-wrap.open{display:block}
+.des-note-wrap textarea{width:100%;padding:8px 10px;font-size:12px;font-family:inherit;color:#1a1714;background:#fdfcfa;border:1px solid #e5ddd5;border-radius:6px;resize:vertical;min-height:64px;outline:none;line-height:1.5;transition:border-color .2s}
+.des-note-wrap textarea:focus{border-color:#2a9d6f;background:#fff}
+.des-note-wrap textarea::placeholder{color:#c0b8b0}
+.note-meta{font-size:10px;color:#b5aba3;margin-top:4px;text-align:right}
+.save-banner{position:fixed;bottom:1.25rem;right:1.25rem;background:#2a9d6f;color:#fff;font-size:12px;font-weight:500;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
+.save-banner.show{opacity:1}
 @media(max-width:600px){
   .summary{grid-template-columns:1fr 1fr}
   .summary .stat:last-child{grid-column:span 2}
-  .des-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -72,7 +85,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <div class="page-header">
   <h1>Jax Fabrix — Project Board</h1>
-  <p>Three workstreams. Click each epic to expand. Check off tasks as you complete them.</p>
+  <p>Three workstreams. Click each epic to expand. Progress and notes are saved automatically in your browser.</p>
 </div>
 
 <div class="summary">
@@ -95,10 +108,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="epic-body">
     <div class="task-list">
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Create Facebook album structure — one album per designer</div><div class="task-due">Due May 5, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Export all TM product images from Shopify</div><div class="task-due">Due May 8, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Upload images by designer — work through checklist below</div><div class="task-due">Due May 30, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Review all albums for completeness and correct tagging</div><div class="task-due">Due Jun 2, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep1-0" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Create Facebook album structure — one album per designer</div><div class="task-due">Due May 5, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep1-1" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Export all TM product images from Shopify</div><div class="task-due">Due May 8, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep1-2" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Upload images by designer — work through checklist below</div><div class="task-due">Due May 30, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep1-3" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Review all albums for completeness and correct tagging</div><div class="task-due">Due Jun 2, 2025</div></div></div>
     </div>
     <div class="des-sec">
       <div class="des-toggle" onclick="togDes('dg1','da1','ds1')">
@@ -125,13 +138,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="epic-body">
     <div class="task-list">
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Confirm which product tag(s) to lock (e.g. "TM")</div><div class="task-due">Due May 5, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Apply the TM tag to all relevant products in Shopify admin</div><div class="task-due">Due May 6, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Add tag-password-gate.liquid snippet to Shopify theme</div><div class="task-due">Due May 7, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Add render tag to the product template file</div><div class="task-due">Due May 7, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Set passwords for each tag in the snippet config</div><div class="task-due">Due May 8, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">QA test: verify blur + unlock works on a TM product</div><div class="task-due">Due May 9, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">QA test: verify session persists across multiple tagged products</div><div class="task-due">Due May 10, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-0" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Confirm which product tag(s) to lock (e.g. "TM")</div><div class="task-due">Due May 5, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-1" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Apply the TM tag to all relevant products in Shopify admin</div><div class="task-due">Due May 6, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-2" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Add tag-password-gate.liquid snippet to Shopify theme</div><div class="task-due">Due May 7, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-3" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Add render tag to the product template file</div><div class="task-due">Due May 7, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-4" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Set passwords for each tag in the snippet config</div><div class="task-due">Due May 8, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-5" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">QA test: verify blur + unlock works on a TM product</div><div class="task-due">Due May 9, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep2-6" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">QA test: verify session persists across multiple tagged products</div><div class="task-due">Due May 10, 2025</div></div></div>
     </div>
   </div>
 </div>
@@ -150,10 +163,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="epic-body">
     <div class="task-list">
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Export full product list from Shopify with SKU / title fields</div><div class="task-due">Due May 16, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Identify the numbering convention used (format, prefix, etc.)</div><div class="task-due">Due May 18, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Work through designer checklist — flag all listings missing codes</div><div class="task-due">Due Jun 15, 2025</div></div></div>
-      <div class="task"><input type="checkbox" onchange="upd()"><div class="task-text"><div class="task-name">Final review — confirm all listings updated and codes are consistent</div><div class="task-due">Due Jun 20, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep3-0" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Export full product list from Shopify with SKU / title fields</div><div class="task-due">Due May 16, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep3-1" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Identify the numbering convention used (format, prefix, etc.)</div><div class="task-due">Due May 18, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep3-2" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Work through designer checklist — flag all listings missing codes</div><div class="task-due">Due Jun 15, 2025</div></div></div>
+      <div class="task"><input type="checkbox" data-key="t-ep3-3" onchange="saveCheck(this);upd()"><div class="task-text"><div class="task-name">Final review — confirm all listings updated and codes are consistent</div><div class="task-due">Due Jun 20, 2025</div></div></div>
     </div>
     <div class="des-sec">
       <div class="des-toggle" onclick="togDes('dg3','da3','ds3')">
@@ -167,162 +180,243 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 </div>
+
+<div class="save-banner" id="saveBanner">&#10003; Saved</div>
+
 <script>
-var designers = [
-  {name:"Abbs & Co Designs",       url:"https://jaxfabrix.com/collections/abbs-co-designs",             cat:"Abbs & Co Designs"},
-  {name:"Angelina Maria Designs",  url:"https://jaxfabrix.com/collections/angelina-maria-designs",      cat:"Angelina Maria Designs"},
-  {name:"Artworking Momma",        url:"https://jaxfabrix.com/collections/artworking-mama",             cat:"Artworking Momma"},
-  {name:"Aryn Haus",               url:"https://jaxfabrix.com/collections/aryn-haus-1/ARYN",            cat:"Aryn Haus"},
-  {name:"Beach Bum Baby Co.",      url:"https://jaxfabrix.com/collections/beach-bum-baby-co",           cat:"Beach Bum Baby Co."},
-  {name:"BeIAM Designs",           url:"https://jaxfabrix.com/collections/belam-designs",               cat:"BeIAM Designs"},
-  {name:"Bel's Trinkets",          url:"https://jaxfabrix.com/collections/bels-trinkets",               cat:"Bel's Trinkets"},
-  {name:"BillyBug",                url:"https://jaxfabrix.com/collections/billybug",                    cat:"BillyBug"},
-  {name:"Bloom Pattern",           url:"https://jaxfabrix.com/collections/bloom-design",                cat:"Bloom Pattern"},
-  {name:"Boho Babes",              url:"https://jaxfabrix.com/collections/boho-babes",                  cat:"Boho Babes"},
-  {name:"Brittany Frost",          url:"https://jaxfabrix.com/collections/brittany-frost",              cat:"Brittany Frost"},
-  {name:"By Design Graphics",      url:"https://jaxfabrix.com/collections/by-design-graphics",          cat:"By Design Graphics"},
-  {name:"Camila Prints",           url:"https://jaxfabrix.com/collections/camila-print-shop",           cat:"Camila Prints"},
-  {name:"Cate and Rainn",          url:"https://jaxfabrix.com/collections/cate-and-rainn",              cat:"Cate and Rainn"},
-  {name:"Cherry Fizz",             url:"https://jaxfabrix.com/collections/cherry-fizz-co",              cat:"Cherry Fizz"},
-  {name:"Clay Rose Designs",       url:"https://jaxfabrix.com/collections/clay-rose-designs",           cat:"Clay Rose Designs"},
-  {name:"Creative Prints DS",      url:"https://jaxfabrix.com/collections/creative-prints-ds",          cat:"Creative Prints DS"},
-  {name:"Cutesie Customs",         url:"https://jaxfabrix.com/collections/cutesie-customs",             cat:"Cutesie Customs"},
-  {name:"Delicate Brush Designs",  url:"https://jaxfabrix.com/collections/delicate-brush-designs",      cat:"Delicate Brush Designs"},
-  {name:"Double Rainbow Designs",  url:"https://jaxfabrix.com/collections/double-rainbow-designs",      cat:"Double Rainbow Designs"},
-  {name:"Egeler Designs",          url:"https://jaxfabrix.com/collections/egeler-designs",              cat:"Egeler Designs"},
-  {name:"Emily",                   url:"https://jaxfabrix.com/collections/emily",                       cat:"Emily"},
-  {name:"EMC Graphics",            url:"https://jaxfabrix.com/collections/emc-graphics",                cat:"EMC Graphics"},
-  {name:"Ephrazy Graphics",        url:"https://jaxfabrix.com/collections/ephrazy-graphics",            cat:"Ephrazy Graphics"},
-  {name:"Ever After Designs",      url:"https://jaxfabrix.com/collections/ever-after-designs",          cat:"Ever After Designs"},
-  {name:"Everbloom Designs",       url:"https://jaxfabrix.com/collections/everbloom-designs",           cat:"Everbloom Designs"},
-  {name:"EMM Designs",             url:"https://jaxfabrix.com/collections/emm-designs",                 cat:"EMM Designs"},
-  {name:"Ebony Nicole Studios",    url:"https://jaxfabrix.com/collections/ab-seamless",                 cat:"Ebony Nicole Studios"},
-  {name:"Flower and Vine",         url:"https://jaxfabrix.com/collections/flower-and-vine",             cat:"Flower and Vine"},
-  {name:"Golden Souls Designs",    url:"https://jaxfabrix.com/collections/golden-souls-designs",        cat:"Golden Souls Designs"},
-  {name:"Grey and Tiny Designs",   url:"https://jaxfabrix.com/collections/grey-and-tiny-designs",       cat:"Grey and Tiny Designs"},
-  {name:"Grey Skies Custom Graphics", url:"https://jaxfabrix.com/collections/blue-skies-custom-graphics", cat:"Grey Skies Custom Graphics"},
-  {name:"Grimmflower Studio",      url:"https://jaxfabrix.com/collections/jsell-customs",               cat:"Grimmflower Studio"},
-  {name:"Haylie Snyder Designs",   url:"https://jaxfabrix.com/collections/haylie-snyder",               cat:"Haylie Snyder Designs"},
-  {name:"Hex Reject",              url:"https://jaxfabrix.com/collections/hex-reject",                  cat:"Hex Reject"},
-  {name:"Illustration Blue Bear",  url:"https://jaxfabrix.com/collections/illustration-blue-bear",      cat:"Illustration Blue Bear"},
-  {name:"ILY Patterns",            url:"https://jaxfabrix.com/collections/ily-patterns",                cat:"ILY Patterns"},
-  {name:"In House Prints",         url:"https://jaxfabrix.com/collections/in-house-prints",             cat:"In House Prints"},
-  {name:"In House - Holiday",      url:"https://jaxfabrix.com/collections/in-house-holiday",            cat:"In House - Holiday"},
-  {name:"It's Just Peachy Designs",url:"https://jaxfabrix.com/collections/its-just-peachy-designs",     cat:"It's Just Peachy Designs"},
-  {name:"Jade Sky Designs",        url:"https://jaxfabrix.com/collections/jade-sky",                    cat:"Jade Sky Designs"},
-  {name:"Jax Exclusives",          url:"https://jaxfabrix.com/collections/jax-exclusives",              cat:"Jax Exclusives"},
-  {name:"Jenny Wren Design Shop",  url:"https://jaxfabrix.com/collections/jenny-wren-design-shop",      cat:"Jenny Wren Design Shop"},
-  {name:"Julia Dream Co",          url:"https://jaxfabrix.com/collections/julia-dream-co",              cat:"Julia Dream Co"},
-  {name:"June Bug Darling",        url:"https://jaxfabrix.com/collections/june-bug-darling",            cat:"June Bug Darling"},
-  {name:"Krystal Winn Designs",    url:"https://jaxfabrix.com/collections/krystal-winn-designs",        cat:"Krystal Winn Designs"},
-  {name:"Lauren Liza Designs",     url:"https://jaxfabrix.com/collections/lauren-liza",                 cat:"Lauren Liza Designs"},
-  {name:"Layla Drews Designs",     url:"https://jaxfabrix.com/collections/layla-drews-designs",         cat:"Layla Drews Designs"},
-  {name:"Lil Chick Bowtique",      url:"https://jaxfabrix.com/collections/lil-check-bowtique",          cat:"Lil Chick Bowtique"},
-  {name:"Lindsay Anne Art",        url:"https://jaxfabrix.com/collections/lindsay-anne-art",            cat:"Lindsay Anne Art"},
-  {name:"Lindsay Anne Art Sports", url:"https://jaxfabrix.com/collections/lindsay-anne-sports",         cat:"Lindsay Anne Art Sports"},
-  {name:"Little Lovie Designs",    url:"https://jaxfabrix.com/collections/lovie-raye-made",             cat:"Little Lovie Designs"},
-  {name:"Little Rhen Art Co",      url:"https://jaxfabrix.com/collections/little-rhen-art-co",          cat:"Little Rhen Art Co"},
-  {name:"Little Sands Kreations",  url:"https://jaxfabrix.com/collections/little-sands-kreations",      cat:"Little Sands Kreations"},
-  {name:"Little Sands Kreations Sports", url:"https://jaxfabrix.com/collections/little-sands-kreations-sports", cat:"Little Sands Kreations Sports"},
-  {name:"Lively BLB Designs",      url:"https://jaxfabrix.com/collections/baby-liv-boutique",           cat:"Lively BLB Designs"},
-  {name:"Luna Breeze",             url:"https://jaxfabrix.com/collections/luna-breeze",                 cat:"Luna Breeze"},
-  {name:"Lyss Doodles",            url:"https://jaxfabrix.com/collections/miella-company",              cat:"Lyss Doodles"},
-  {name:"Made With Grace",         url:"https://jaxfabrix.com/collections/made-with-grace",             cat:"Made With Grace"},
-  {name:"MBH Seamless Designs",    url:"https://jaxfabrix.com/collections/mbh-seamless-designs",        cat:"MBH Seamless Designs"},
-  {name:"Marta Munte Design Studio",url:"https://jaxfabrix.com/collections/marta-mun-design-studio",    cat:"Marta Munte Design Studio"},
-  {name:"Mellie Belly",            url:"https://jaxfabrix.com/collections/mellie-belly",                cat:"Mellie Belly"},
-  {name:"Mila Moon",               url:"https://jaxfabrix.com/collections/mila-moon",                   cat:"Mila Moon"},
-  {name:"Muse Bloom Designs",      url:"https://jaxfabrix.com/collections/muse-bloom-designs",          cat:"Muse Bloom Designs"},
-  {name:"Mustang Sally",           url:"https://jaxfabrix.com/collections/mustang-sally",               cat:"Mustang Sally"},
-  {name:"My Darling Creates",      url:"https://jaxfabrix.com/collections/my-darling-creates",          cat:"My Darling Creates"},
-  {name:"Nina Nina Craft",         url:"https://jaxfabrix.com/collections/nina-nina-craft",             cat:"Nina Nina Craft"},
-  {name:"Oceanside Seamless",      url:"https://jaxfabrix.com/collections/oceanside-seamless",          cat:"Oceanside Seamless"},
-  {name:"Occult Goddess",          url:"https://jaxfabrix.com/collections/occult-goddess",              cat:"Occult Goddess"},
-  {name:"One Palette Studio",      url:"https://jaxfabrix.com/collections/one-palette-studio",          cat:"One Palette Studio"},
-  {name:"Paper Airplane",          url:"https://jaxfabrix.com/collections/paper-airplane",              cat:"Paper Airplane"},
-  {name:"Citrus and Spice (Pawsitive Paints)", url:"https://jaxfabrix.com/collections/pawsitive-paints", cat:"Citrus and Spice (Pawsitive Paints)"},
-  {name:"Pickles and Pen",         url:"https://jaxfabrix.com/collections/pickles-and-pen",             cat:"Pickles and Pen"},
-  {name:"Pink Princess Chic Designs", url:"https://jaxfabrix.com/collections/pink-princess-chic-designs", cat:"Pink Princess Chic Designs"},
-  {name:"Pixelcass Designs",       url:"https://jaxfabrix.com/collections/pixelcass-designs",           cat:"Pixelcass Designs"},
-  {name:"Pixelcass Designs 2",     url:"https://jaxfabrix.com/collections/pixelcass-designs-1",         cat:"Pixelcass Designs 2"},
-  {name:"Project Eleven",          url:"https://jaxfabrix.com/collections/project-eleven",              cat:"Project Eleven"},
-  {name:"Px3 Graphics",            url:"https://jaxfabrix.com/collections/px3-graphics",                cat:"Px3 Graphics"},
-  {name:"Queen B",                 url:"https://jaxfabrix.com/collections/queen-bee",                   cat:"Queen B"},
-  {name:"Rae Culver",              url:"https://jaxfabrix.com/collections/rae-culver",                  cat:"Rae Culver"},
-  {name:"Rae Culver Sports",       url:"https://jaxfabrix.com/collections/rae-culver-sport",            cat:"Rae Culver Sports"},
-  {name:"Raspberry Pattern Co",    url:"https://jaxfabrix.com/collections/raspberry-pattern-co",        cat:"Raspberry Pattern Co"},
-  {name:"Raspberry Print Co.",     url:"https://jaxfabrix.com/collections/raspberry-print-co",          cat:"Raspberry Print Co."},
-  {name:"Rainbow 13 Designs",      url:"https://jaxfabrix.com/collections/rainbow-13-designs",          cat:"Rainbow 13 Designs"},
-  {name:"Rian Graphic House",      url:"https://jaxfabrix.com/collections/rian-graphic-house",          cat:"Rian Graphic House"},
-  {name:"Rose Garden Graphics",    url:"https://jaxfabrix.com/collections/rose-garden-graphics",        cat:"Rose Garden Graphics"},
-  {name:"Rose Sage Studio",        url:"https://jaxfabrix.com/collections/rose-sage-studio",            cat:"Rose Sage Studio"},
-  {name:"Samantha Jane Studios",   url:"https://jaxfabrix.com/collections/samantha-jane-studios",       cat:"Samantha Jane Studios"},
-  {name:"Scarlow Digital",         url:"https://jaxfabrix.com/collections/scarlow-digital",             cat:"Scarlow Digital"},
-  {name:"Seamless Haus Co",        url:"https://jaxfabrix.com/collections/seamless-haus-co",            cat:"Seamless Haus Co"},
-  {name:"Seamlessly Sunny",        url:"https://jaxfabrix.com/collections/seamlessly-sunny",            cat:"Seamlessly Sunny"},
-  {name:"Shop Fabric Designs",     url:"https://jaxfabrix.com/collections/shop-fabric-designs",         cat:"Shop Fabric Designs"},
-  {name:"Some Sorta Seamless",     url:"https://jaxfabrix.com/collections/some-sorta-seamless",         cat:"Some Sorta Seamless"},
-  {name:"Skyy Design Co",          url:"https://jaxfabrix.com/collections/skyy-design-co",              cat:"Skyy Design Co"},
-  {name:"Simply Favi",             url:"https://jaxfabrix.com/collections/unapologetically-seamless",   cat:"Simply Favi"},
-  {name:"Smiles With Grace",       url:"https://jaxfabrix.com/collections/smiles-with-grace-designs",   cat:"Smiles With Grace"},
-  {name:"South Ark Designs",       url:"https://jaxfabrix.com/collections/south-ark-designs",           cat:"South Ark Designs"},
-  {name:"Space Waffle Digital Designs", url:"https://jaxfabrix.com/collections/space-waffle-digital-designs", cat:"Space Waffle Digital Designs"},
-  {name:"Spaced Out Digitals",     url:"https://jaxfabrix.com/collections/spaced-out-digitals",         cat:"Spaced Out Digitals"},
-  {name:"Sunshine Pattern",        url:"https://jaxfabrix.com/collections/sunshine-pattern",            cat:"Sunshine Pattern"},
-  {name:"SVGix",                   url:"https://jaxfabrix.com/collections/svgix",                       cat:"SVGix"},
-  {name:"Szisza Graphics",         url:"https://jaxfabrix.com/collections/szisza-graphics",             cat:"Szisza Graphics"},
-  {name:"The Citrine Cauldron",    url:"https://jaxfabrix.com/collections/the-citrine-cauldron",        cat:"The Citrine Cauldron"},
-  {name:"The Illuminated Ink Digitals", url:"https://jaxfabrix.com/collections/the-illuminated-ink-digitals", cat:"The Illuminated Ink Digitals"},
-  {name:"Tiny Space Craft Shop",   url:"https://jaxfabrix.com/collections/tiny-space-craft-shop",       cat:"Tiny Space Craft Shop"},
-  {name:"Two And Moon Designs",    url:"https://jaxfabrix.com/collections/two-and-moon-designs",        cat:"Two And Moon Designs"},
-  {name:"Vivie and Ash Pattern",   url:"https://jaxfabrix.com/collections/vivie-and-ash-pattern",       cat:"Vivie and Ash Pattern"},
-  {name:"Wallflower Graphics",     url:"https://jaxfabrix.com/collections/wallflower-graphics",         cat:"Wallflower Graphics"},
-  {name:"Wharfedale Studio",       url:"https://jaxfabrix.com/collections/wharfedale-studio",           cat:"Wharfedale Studio"},
-  {name:"Wild Ivy Designs Co",     url:"https://jaxfabrix.com/collections/wild-ivy-designs-co",         cat:"Wild Ivy Designs Co"},
-  {name:"Wild Three Fabric Co",    url:"https://jaxfabrix.com/collections/wild-three-fabric-co",        cat:"Wild Three Fabric Co"},
-  {name:"Zara Rose Designs",       url:"https://jaxfabrix.com/collections/zara-rose-designs",           cat:"Zara Rose Designs"}
+var designers=[
+  {name:"Abbs & Co Designs",url:"https://jaxfabrix.com/collections/abbs-co-designs",cat:"Abbs & Co Designs"},
+  {name:"Angelina Maria Designs",url:"https://jaxfabrix.com/collections/angelina-maria-designs",cat:"Angelina Maria Designs"},
+  {name:"Artworking Momma",url:"https://jaxfabrix.com/collections/artworking-mama",cat:"Artworking Momma"},
+  {name:"Aryn Haus",url:"https://jaxfabrix.com/collections/aryn-haus-1/ARYN",cat:"Aryn Haus"},
+  {name:"Beach Bum Baby Co.",url:"https://jaxfabrix.com/collections/beach-bum-baby-co",cat:"Beach Bum Baby Co."},
+  {name:"BeIAM Designs",url:"https://jaxfabrix.com/collections/belam-designs",cat:"BeIAM Designs"},
+  {name:"Bel's Trinkets",url:"https://jaxfabrix.com/collections/bels-trinkets",cat:"Bel's Trinkets"},
+  {name:"BillyBug",url:"https://jaxfabrix.com/collections/billybug",cat:"BillyBug"},
+  {name:"Bloom Pattern",url:"https://jaxfabrix.com/collections/bloom-design",cat:"Bloom Pattern"},
+  {name:"Boho Babes",url:"https://jaxfabrix.com/collections/boho-babes",cat:"Boho Babes"},
+  {name:"Brittany Frost",url:"https://jaxfabrix.com/collections/brittany-frost",cat:"Brittany Frost"},
+  {name:"By Design Graphics",url:"https://jaxfabrix.com/collections/by-design-graphics",cat:"By Design Graphics"},
+  {name:"Camila Prints",url:"https://jaxfabrix.com/collections/camila-print-shop",cat:"Camila Prints"},
+  {name:"Cate and Rainn",url:"https://jaxfabrix.com/collections/cate-and-rainn",cat:"Cate and Rainn"},
+  {name:"Cherry Fizz",url:"https://jaxfabrix.com/collections/cherry-fizz-co",cat:"Cherry Fizz"},
+  {name:"Clay Rose Designs",url:"https://jaxfabrix.com/collections/clay-rose-designs",cat:"Clay Rose Designs"},
+  {name:"Creative Prints DS",url:"https://jaxfabrix.com/collections/creative-prints-ds",cat:"Creative Prints DS"},
+  {name:"Cutesie Customs",url:"https://jaxfabrix.com/collections/cutesie-customs",cat:"Cutesie Customs"},
+  {name:"Delicate Brush Designs",url:"https://jaxfabrix.com/collections/delicate-brush-designs",cat:"Delicate Brush Designs"},
+  {name:"Double Rainbow Designs",url:"https://jaxfabrix.com/collections/double-rainbow-designs",cat:"Double Rainbow Designs"},
+  {name:"Egeler Designs",url:"https://jaxfabrix.com/collections/egeler-designs",cat:"Egeler Designs"},
+  {name:"Emily",url:"https://jaxfabrix.com/collections/emily",cat:"Emily"},
+  {name:"EMC Graphics",url:"https://jaxfabrix.com/collections/emc-graphics",cat:"EMC Graphics"},
+  {name:"Ephrazy Graphics",url:"https://jaxfabrix.com/collections/ephrazy-graphics",cat:"Ephrazy Graphics"},
+  {name:"Ever After Designs",url:"https://jaxfabrix.com/collections/ever-after-designs",cat:"Ever After Designs"},
+  {name:"Everbloom Designs",url:"https://jaxfabrix.com/collections/everbloom-designs",cat:"Everbloom Designs"},
+  {name:"EMM Designs",url:"https://jaxfabrix.com/collections/emm-designs",cat:"EMM Designs"},
+  {name:"Ebony Nicole Studios",url:"https://jaxfabrix.com/collections/ab-seamless",cat:"Ebony Nicole Studios"},
+  {name:"Flower and Vine",url:"https://jaxfabrix.com/collections/flower-and-vine",cat:"Flower and Vine"},
+  {name:"Golden Souls Designs",url:"https://jaxfabrix.com/collections/golden-souls-designs",cat:"Golden Souls Designs"},
+  {name:"Grey and Tiny Designs",url:"https://jaxfabrix.com/collections/grey-and-tiny-designs",cat:"Grey and Tiny Designs"},
+  {name:"Grey Skies Custom Graphics",url:"https://jaxfabrix.com/collections/blue-skies-custom-graphics",cat:"Grey Skies Custom Graphics"},
+  {name:"Grimmflower Studio",url:"https://jaxfabrix.com/collections/jsell-customs",cat:"Grimmflower Studio"},
+  {name:"Haylie Snyder Designs",url:"https://jaxfabrix.com/collections/haylie-snyder",cat:"Haylie Snyder Designs"},
+  {name:"Hex Reject",url:"https://jaxfabrix.com/collections/hex-reject",cat:"Hex Reject"},
+  {name:"Illustration Blue Bear",url:"https://jaxfabrix.com/collections/illustration-blue-bear",cat:"Illustration Blue Bear"},
+  {name:"ILY Patterns",url:"https://jaxfabrix.com/collections/ily-patterns",cat:"ILY Patterns"},
+  {name:"In House Prints",url:"https://jaxfabrix.com/collections/in-house-prints",cat:"In House Prints"},
+  {name:"In House - Holiday",url:"https://jaxfabrix.com/collections/in-house-holiday",cat:"In House - Holiday"},
+  {name:"It's Just Peachy Designs",url:"https://jaxfabrix.com/collections/its-just-peachy-designs",cat:"It's Just Peachy Designs"},
+  {name:"Jade Sky Designs",url:"https://jaxfabrix.com/collections/jade-sky",cat:"Jade Sky Designs"},
+  {name:"Jax Exclusives",url:"https://jaxfabrix.com/collections/jax-exclusives",cat:"Jax Exclusives"},
+  {name:"Jenny Wren Design Shop",url:"https://jaxfabrix.com/collections/jenny-wren-design-shop",cat:"Jenny Wren Design Shop"},
+  {name:"Julia Dream Co",url:"https://jaxfabrix.com/collections/julia-dream-co",cat:"Julia Dream Co"},
+  {name:"June Bug Darling",url:"https://jaxfabrix.com/collections/june-bug-darling",cat:"June Bug Darling"},
+  {name:"Krystal Winn Designs",url:"https://jaxfabrix.com/collections/krystal-winn-designs",cat:"Krystal Winn Designs"},
+  {name:"Lauren Liza Designs",url:"https://jaxfabrix.com/collections/lauren-liza",cat:"Lauren Liza Designs"},
+  {name:"Layla Drews Designs",url:"https://jaxfabrix.com/collections/layla-drews-designs",cat:"Layla Drews Designs"},
+  {name:"Lil Chick Bowtique",url:"https://jaxfabrix.com/collections/lil-check-bowtique",cat:"Lil Chick Bowtique"},
+  {name:"Lindsay Anne Art",url:"https://jaxfabrix.com/collections/lindsay-anne-art",cat:"Lindsay Anne Art"},
+  {name:"Lindsay Anne Art Sports",url:"https://jaxfabrix.com/collections/lindsay-anne-sports",cat:"Lindsay Anne Art Sports"},
+  {name:"Little Lovie Designs",url:"https://jaxfabrix.com/collections/lovie-raye-made",cat:"Little Lovie Designs"},
+  {name:"Little Rhen Art Co",url:"https://jaxfabrix.com/collections/little-rhen-art-co",cat:"Little Rhen Art Co"},
+  {name:"Little Sands Kreations",url:"https://jaxfabrix.com/collections/little-sands-kreations",cat:"Little Sands Kreations"},
+  {name:"Little Sands Kreations Sports",url:"https://jaxfabrix.com/collections/little-sands-kreations-sports",cat:"Little Sands Kreations Sports"},
+  {name:"Lively BLB Designs",url:"https://jaxfabrix.com/collections/baby-liv-boutique",cat:"Lively BLB Designs"},
+  {name:"Luna Breeze",url:"https://jaxfabrix.com/collections/luna-breeze",cat:"Luna Breeze"},
+  {name:"Lyss Doodles",url:"https://jaxfabrix.com/collections/miella-company",cat:"Lyss Doodles"},
+  {name:"Made With Grace",url:"https://jaxfabrix.com/collections/made-with-grace",cat:"Made With Grace"},
+  {name:"MBH Seamless Designs",url:"https://jaxfabrix.com/collections/mbh-seamless-designs",cat:"MBH Seamless Designs"},
+  {name:"Marta Munte Design Studio",url:"https://jaxfabrix.com/collections/marta-mun-design-studio",cat:"Marta Munte Design Studio"},
+  {name:"Mellie Belly",url:"https://jaxfabrix.com/collections/mellie-belly",cat:"Mellie Belly"},
+  {name:"Mila Moon",url:"https://jaxfabrix.com/collections/mila-moon",cat:"Mila Moon"},
+  {name:"Muse Bloom Designs",url:"https://jaxfabrix.com/collections/muse-bloom-designs",cat:"Muse Bloom Designs"},
+  {name:"Mustang Sally",url:"https://jaxfabrix.com/collections/mustang-sally",cat:"Mustang Sally"},
+  {name:"My Darling Creates",url:"https://jaxfabrix.com/collections/my-darling-creates",cat:"My Darling Creates"},
+  {name:"Nina Nina Craft",url:"https://jaxfabrix.com/collections/nina-nina-craft",cat:"Nina Nina Craft"},
+  {name:"Oceanside Seamless",url:"https://jaxfabrix.com/collections/oceanside-seamless",cat:"Oceanside Seamless"},
+  {name:"Occult Goddess",url:"https://jaxfabrix.com/collections/occult-goddess",cat:"Occult Goddess"},
+  {name:"One Palette Studio",url:"https://jaxfabrix.com/collections/one-palette-studio",cat:"One Palette Studio"},
+  {name:"Paper Airplane",url:"https://jaxfabrix.com/collections/paper-airplane",cat:"Paper Airplane"},
+  {name:"Citrus and Spice (Pawsitive Paints)",url:"https://jaxfabrix.com/collections/pawsitive-paints",cat:"Citrus and Spice (Pawsitive Paints)"},
+  {name:"Pickles and Pen",url:"https://jaxfabrix.com/collections/pickles-and-pen",cat:"Pickles and Pen"},
+  {name:"Pink Princess Chic Designs",url:"https://jaxfabrix.com/collections/pink-princess-chic-designs",cat:"Pink Princess Chic Designs"},
+  {name:"Pixelcass Designs",url:"https://jaxfabrix.com/collections/pixelcass-designs",cat:"Pixelcass Designs"},
+  {name:"Pixelcass Designs 2",url:"https://jaxfabrix.com/collections/pixelcass-designs-1",cat:"Pixelcass Designs 2"},
+  {name:"Project Eleven",url:"https://jaxfabrix.com/collections/project-eleven",cat:"Project Eleven"},
+  {name:"Px3 Graphics",url:"https://jaxfabrix.com/collections/px3-graphics",cat:"Px3 Graphics"},
+  {name:"Queen B",url:"https://jaxfabrix.com/collections/queen-bee",cat:"Queen B"},
+  {name:"Rae Culver",url:"https://jaxfabrix.com/collections/rae-culver",cat:"Rae Culver"},
+  {name:"Rae Culver Sports",url:"https://jaxfabrix.com/collections/rae-culver-sport",cat:"Rae Culver Sports"},
+  {name:"Raspberry Pattern Co",url:"https://jaxfabrix.com/collections/raspberry-pattern-co",cat:"Raspberry Pattern Co"},
+  {name:"Raspberry Print Co.",url:"https://jaxfabrix.com/collections/raspberry-print-co",cat:"Raspberry Print Co."},
+  {name:"Rainbow 13 Designs",url:"https://jaxfabrix.com/collections/rainbow-13-designs",cat:"Rainbow 13 Designs"},
+  {name:"Rian Graphic House",url:"https://jaxfabrix.com/collections/rian-graphic-house",cat:"Rian Graphic House"},
+  {name:"Rose Garden Graphics",url:"https://jaxfabrix.com/collections/rose-garden-graphics",cat:"Rose Garden Graphics"},
+  {name:"Rose Sage Studio",url:"https://jaxfabrix.com/collections/rose-sage-studio",cat:"Rose Sage Studio"},
+  {name:"Samantha Jane Studios",url:"https://jaxfabrix.com/collections/samantha-jane-studios",cat:"Samantha Jane Studios"},
+  {name:"Scarlow Digital",url:"https://jaxfabrix.com/collections/scarlow-digital",cat:"Scarlow Digital"},
+  {name:"Seamless Haus Co",url:"https://jaxfabrix.com/collections/seamless-haus-co",cat:"Seamless Haus Co"},
+  {name:"Seamlessly Sunny",url:"https://jaxfabrix.com/collections/seamlessly-sunny",cat:"Seamlessly Sunny"},
+  {name:"Shop Fabric Designs",url:"https://jaxfabrix.com/collections/shop-fabric-designs",cat:"Shop Fabric Designs"},
+  {name:"Some Sorta Seamless",url:"https://jaxfabrix.com/collections/some-sorta-seamless",cat:"Some Sorta Seamless"},
+  {name:"Skyy Design Co",url:"https://jaxfabrix.com/collections/skyy-design-co",cat:"Skyy Design Co"},
+  {name:"Simply Favi",url:"https://jaxfabrix.com/collections/unapologetically-seamless",cat:"Simply Favi"},
+  {name:"Smiles With Grace",url:"https://jaxfabrix.com/collections/smiles-with-grace-designs",cat:"Smiles With Grace"},
+  {name:"South Ark Designs",url:"https://jaxfabrix.com/collections/south-ark-designs",cat:"South Ark Designs"},
+  {name:"Space Waffle Digital Designs",url:"https://jaxfabrix.com/collections/space-waffle-digital-designs",cat:"Space Waffle Digital Designs"},
+  {name:"Spaced Out Digitals",url:"https://jaxfabrix.com/collections/spaced-out-digitals",cat:"Spaced Out Digitals"},
+  {name:"Sunshine Pattern",url:"https://jaxfabrix.com/collections/sunshine-pattern",cat:"Sunshine Pattern"},
+  {name:"SVGix",url:"https://jaxfabrix.com/collections/svgix",cat:"SVGix"},
+  {name:"Szisza Graphics",url:"https://jaxfabrix.com/collections/szisza-graphics",cat:"Szisza Graphics"},
+  {name:"The Citrine Cauldron",url:"https://jaxfabrix.com/collections/the-citrine-cauldron",cat:"The Citrine Cauldron"},
+  {name:"The Illuminated Ink Digitals",url:"https://jaxfabrix.com/collections/the-illuminated-ink-digitals",cat:"The Illuminated Ink Digitals"},
+  {name:"Tiny Space Craft Shop",url:"https://jaxfabrix.com/collections/tiny-space-craft-shop",cat:"Tiny Space Craft Shop"},
+  {name:"Two And Moon Designs",url:"https://jaxfabrix.com/collections/two-and-moon-designs",cat:"Two And Moon Designs"},
+  {name:"Vivie and Ash Pattern",url:"https://jaxfabrix.com/collections/vivie-and-ash-pattern",cat:"Vivie and Ash Pattern"},
+  {name:"Wallflower Graphics",url:"https://jaxfabrix.com/collections/wallflower-graphics",cat:"Wallflower Graphics"},
+  {name:"Wharfedale Studio",url:"https://jaxfabrix.com/collections/wharfedale-studio",cat:"Wharfedale Studio"},
+  {name:"Wild Ivy Designs Co",url:"https://jaxfabrix.com/collections/wild-ivy-designs-co",cat:"Wild Ivy Designs Co"},
+  {name:"Wild Three Fabric Co",url:"https://jaxfabrix.com/collections/wild-three-fabric-co",cat:"Wild Three Fabric Co"},
+  {name:"Zara Rose Designs",url:"https://jaxfabrix.com/collections/zara-rose-designs",cat:"Zara Rose Designs"}
 ];
+
+var saveTimer=null;
+
+function showSaveBanner(){
+  var b=document.getElementById('saveBanner');
+  b.classList.add('show');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){b.classList.remove('show');},1800);
+}
+
+function saveCheck(cb){
+  localStorage.setItem(cb.dataset.key, cb.checked?'1':'0');
+  showSaveBanner();
+}
+
+function saveNote(key,val){
+  if(val.trim()){localStorage.setItem('note-'+key,val);}
+  else{localStorage.removeItem('note-'+key);}
+  showSaveBanner();
+}
+
+function loadAll(){
+  document.querySelectorAll('input[type=checkbox][data-key]').forEach(function(cb){
+    var v=localStorage.getItem(cb.dataset.key);
+    if(v==='1'){
+      cb.checked=true;
+      var nm=cb.closest('.task');
+      if(nm) nm.querySelector('.task-name').classList.add('done');
+    }
+  });
+}
 
 function buildGrid(gid){
   var g=document.getElementById(gid);
   if(g.children.length)return;
   designers.forEach(function(d,i){
+    var cbKey=gid+'-d-'+i;
+    var noteKey=gid+'-note-'+i;
+
     var item=document.createElement('div');
     item.className='des-item';
     item.dataset.name=(d.name+' '+d.cat).toLowerCase();
 
+    /* ── Row ── */
+    var row=document.createElement('div');row.className='des-row';
+
     var cb=document.createElement('input');
-    cb.type='checkbox';cb.id=gid+'-'+i;
-    cb.addEventListener('change',function(){
-      nameEl.classList.toggle('done',cb.checked);
-      upd();
-    });
+    cb.type='checkbox';cb.id=cbKey;cb.dataset.key=cbKey;
+    var saved=localStorage.getItem(cbKey);
+    if(saved==='1')cb.checked=true;
 
     var info=document.createElement('div');info.className='des-info';
-
-    var nameEl=document.createElement('div');nameEl.className='des-name';nameEl.textContent=d.name;
-
+    var nameEl=document.createElement('div');nameEl.className='des-name'+(cb.checked?' done':'');nameEl.textContent=d.name;
     var catEl=document.createElement('div');catEl.className='des-cat';catEl.textContent='Collection: '+d.cat;
+    var linkEl=document.createElement('a');linkEl.className='des-link';linkEl.href=d.url;linkEl.target='_blank';linkEl.textContent='View on site \u2197';
+    info.appendChild(nameEl);info.appendChild(catEl);info.appendChild(linkEl);
 
-    var linkEl=document.createElement('a');
-    linkEl.className='des-link';
-    linkEl.href=d.url;
-    linkEl.target='_blank';
-    linkEl.textContent='View on site \u2197';
+    /* Note toggle button */
+    var noteBtnWrap=document.createElement('div');noteBtnWrap.style.cssText='display:flex;align-items:center;flex-shrink:0;margin-left:auto;padding-left:8px';
+    var noteBtn=document.createElement('button');
+    noteBtn.className='des-note-toggle';
+    var dot=document.createElement('span');dot.className='note-dot';
+    var savedNote=localStorage.getItem('note-'+noteKey)||'';
+    if(savedNote)dot.classList.add('has-note');
+    noteBtn.appendChild(dot);
+    noteBtn.appendChild(document.createTextNode(' Note'));
+    noteBtnWrap.appendChild(noteBtn);
 
-    info.appendChild(nameEl);
-    info.appendChild(catEl);
-    info.appendChild(linkEl);
-
-    item.addEventListener('click',function(e){
-      if(e.target===cb||e.target===linkEl||e.target.tagName==='A')return;
-      cb.checked=!cb.checked;
+    cb.addEventListener('change',function(){
       nameEl.classList.toggle('done',cb.checked);
+      localStorage.setItem(cbKey,cb.checked?'1':'0');
+      showSaveBanner();
       upd();
     });
 
-    item.appendChild(cb);
-    item.appendChild(info);
+    row.addEventListener('click',function(e){
+      if(e.target===cb||e.target===linkEl||e.target.tagName==='A'||e.target===noteBtn||e.target===dot||noteBtn.contains(e.target))return;
+      cb.checked=!cb.checked;
+      nameEl.classList.toggle('done',cb.checked);
+      localStorage.setItem(cbKey,cb.checked?'1':'0');
+      showSaveBanner();
+      upd();
+    });
+
+    row.appendChild(cb);
+    row.appendChild(info);
+    row.appendChild(noteBtnWrap);
+
+    /* ── Note area ── */
+    var noteWrap=document.createElement('div');noteWrap.className='des-note-wrap';
+    var ta=document.createElement('textarea');
+    ta.placeholder='Add a note for this designer... (visible to client)';
+    ta.value=savedNote;
+    var meta=document.createElement('div');meta.className='note-meta';
+    meta.textContent=savedNote?'Last edited — saved in browser':'';
+
+    var noteDebounce=null;
+    ta.addEventListener('input',function(){
+      clearTimeout(noteDebounce);
+      dot.classList.toggle('has-note',ta.value.trim().length>0);
+      meta.textContent='Saving...';
+      noteDebounce=setTimeout(function(){
+        saveNote(noteKey,ta.value);
+        meta.textContent=ta.value.trim()?'Saved \u2713':'';
+      },600);
+    });
+
+    noteBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var isOpen=noteWrap.classList.toggle('open');
+      noteBtn.style.color=isOpen?'#2a9d6f':'';
+      if(isOpen)setTimeout(function(){ta.focus();},50);
+    });
+
+    noteWrap.appendChild(ta);
+    noteWrap.appendChild(meta);
+
+    item.appendChild(row);
+    item.appendChild(noteWrap);
     g.appendChild(item);
   });
 }
@@ -337,6 +431,7 @@ function togDes(gid,aid,sid){
   var o=g.classList.toggle('open');
   a.classList.toggle('open',o);
   s.style.display=o?'block':'none';
+  upd();
 }
 
 function filterDes(gid,val){
@@ -352,26 +447,25 @@ function cnt(sel){
 
 function upd(){
   var all=document.querySelectorAll('input[type=checkbox]');
-  var tot=all.length;
-  var done=[].filter.call(all,function(c){return c.checked;}).length;
+  var tot=all.length,done=[].filter.call(all,function(c){return c.checked;}).length;
   document.getElementById('pct').textContent=Math.round(done/tot*100)+'%';
   document.getElementById('dc').textContent=done;
 
   var e1t=document.querySelectorAll('#ep1 .task-list input').length;
   var e1d=cnt('#ep1 .task-list input');
-  var d1d=cnt('#dg1 input');
+  var d1d=cnt('#dg1 input[type=checkbox]');
   var dt=designers.length;
   document.getElementById('b1').style.width=Math.round((e1d+d1d)/(e1t+dt)*100)+'%';
   document.getElementById('l1').textContent=d1d+' of '+dt+' designers';
 
-  var e2all=document.querySelectorAll('#ep2 input');
+  var e2all=document.querySelectorAll('#ep2 input[type=checkbox]');
   var e2d=[].filter.call(e2all,function(c){return c.checked;}).length;
   document.getElementById('b2').style.width=Math.round(e2d/e2all.length*100)+'%';
   document.getElementById('l2').textContent=e2d+' of '+e2all.length+' tasks';
 
   var e3t=document.querySelectorAll('#ep3 .task-list input').length;
   var e3d=cnt('#ep3 .task-list input');
-  var d3d=cnt('#dg3 input');
+  var d3d=cnt('#dg3 input[type=checkbox]');
   document.getElementById('b3').style.width=Math.round((e3d+d3d)/(e3t+dt)*100)+'%';
   document.getElementById('l3').textContent=d3d+' of '+dt+' designers';
 
@@ -380,6 +474,7 @@ function upd(){
 
 buildGrid('dg1');
 buildGrid('dg3');
+loadAll();
 upd();
 </script>
 </body>
